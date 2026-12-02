@@ -356,10 +356,10 @@ This plan defines the layout, KPIs, charts, interactivity, and data inputs for t
 |  [Toggle: Flights | Hotels | Both] [Filter: All | >20d | 8-20d | <=7d]|
 +-----------------------------------------------------------------------+
 |  SECTION 1: OVERVIEW (KPI Cards — 5 Cards)                            |
-|  [ LBPI ]  [ FPPR % ]  [ Spearman ρ ]  [ ΔFlight_1d ]  [ Trends 7d ]  |
+|  [ LBPI ] [Flight FPPR%] [Hotel FPPR%] [ ΔFlight_1d ] [ Trends 7d ]    |
 +-----------------------------------------------------------------------+
-|  SECTION 2: TRENDS (Dual-Axis Timeline — Interactive + Mode Toggle)   |
-|  [Mode: Raw Price ₱ | FPPR %]                                         |
+|  SECTION 2: TRENDS (Dual-Axis Timeline — Interactive + Mode Toggles)  |
+|  [Trends: Weekly Sum | Daily Index]   [Price: Raw Price ₱ | FPPR %]   |
 |  +-----------------------------------------------------------------+  |
 |  |  Search Interest vs. Flight & Hotel Price / Premium Over Time   |  |
 |  +-----------------------------------------------------------------+  |
@@ -380,8 +380,8 @@ This plan defines the layout, KPIs, charts, interactivity, and data inputs for t
 ### Section 1: Overview (5 KPI Cards)
 - **KPI cards:**
   1. **Lead-Time Booking Penalty Index (`LBPI`):** Minimum quoted festival flight fare vs. `>20d` baseline (`₱1,915`): `1.00x` safe → `1.74x` median (`4.74x` / `₱9,080` peak in `<=7d`).
-  2. **Festival Price Premium Ratio (`FPPR %`):** Flight vs. Hotel median markup over rolling baseline (`-53.88%` to `+19.98%` for flights; `+6%` to `+10%` steady for hotels).
-  3. **Search-to-Surge Correlation (`Spearman ρ`):** `ρ = 0.610` (`p < 0.001`) at Day 0 for flights vs. `ρ = 0.03–0.18` (not significant) for hotels.
+  2. **Flight Festival Price Premium (`Flight FPPR %`):** Flight median markup over rolling baseline (`-53.88%` to `+19.98%` peak).
+  3. **Hotel Festival Price Premium (`Hotel FPPR %`):** Hotel median markup over rolling baseline (`+6%` to `+10%` steady, `+41.16%` peak).
   4. **Peak Daily Flight Surge Velocity (`ΔFlight_1d`):** Largest/latest overnight jump in median airfare (up to `+₱4,865.50` overnight) vs. flat hotel velocity.
   5. **Search Interest Score & 7-Day Velocity (`trend_velocity_7d`):** Current/peak Google Trends score (`0–100`) and 7-day momentum, with a `>= 75` vendor readiness alert threshold.
 - **Interactivity:** Static summary cards that update when a Lead-Time Cohort filter is selected.
@@ -389,7 +389,7 @@ This plan defines the layout, KPIs, charts, interactivity, and data inputs for t
 ### Section 2: Trends
 - **Chart (T1):** Dual-Axis Search Interest vs. Price / Premium Timeline.
 - **Question answered:** *How do Google Trends search interest and MNL-BCD flight / BCD hotel prices move together as the October festival approaches?*
-- **Interactivity (Interactive):** Hover tooltips for daily values, series toggle (`Flights` / `Hotels` / `Both`), and metric mode toggle (`Raw Price ₱` vs. `FPPR %`).
+- **Interactivity (Interactive):** Hover tooltips for daily values, series toggle (`Flights` / `Hotels` / `Both`), Google Trends aggregation toggle (`Weekly Sum` default vs. `Daily Index`), and price metric mode toggle (`Raw Price ₱` vs. `FPPR %`).
 
 ### Section 3: Segments & Deep Dive
 - **Chart A (S1) — Lead-Time Cohort Comparison (Grouped Bar + Summary Table):**

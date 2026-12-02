@@ -50,6 +50,11 @@ def compute_dashboard_payload(csv_path: Path) -> dict:
         ("surge", "Surge (<=7d)"),
     ]
 
+    # 7-day rolling sum of Google Trends search index
+    pre_fest["trend_weekly_sum"] = (
+        pre_fest["trend_search_score"].rolling(window=7, min_periods=1).sum()
+    )
+
     # Time-series records for interactive Trends chart & cohort filtering
     records = []
     for _, row in pre_fest.iterrows():
@@ -59,6 +64,7 @@ def compute_dashboard_payload(csv_path: Path) -> dict:
                 "days_to_festival": int(row["days_to_festival"]),
                 "cohort": row["cohort_key"],
                 "trend_score": _clean_num(row["trend_search_score"]),
+                "trend_weekly_sum": _clean_num(row["trend_weekly_sum"]),
                 "trend_velocity_7d": _clean_num(row["trend_velocity_7d"]),
                 "flight_min": _clean_num(row["flight_fest_min_price"]),
                 "flight_median": _clean_num(row["flight_fest_median_price"]),
@@ -392,9 +398,15 @@ def render_html(payload: dict) -> str:
           <h2>Section 2: Trends &mdash; Search Interest vs. Travel Prices</h2>
           <p class="section-question">How do Google Trends search interest and MNL&ndash;BCD flight / BCD hotel prices move together as the festival approaches?</p>
         </div>
-        <div class="control-group" id="mode-controls" aria-label="Trends Metric Mode">
-          <button data-mode="raw" class="active">Raw Price (&#8369;)</button>
-          <button data-mode="fppr">FPPR (%)</button>
+        <div class="controls">
+          <div class="control-group" id="trends-controls" aria-label="Google Trends Metric">
+            <button data-trendsmode="weekly" class="active">Trends: Weekly Sum</button>
+            <button data-trendsmode="daily">Trends: Daily Index</button>
+          </div>
+          <div class="control-group" id="mode-controls" aria-label="Price Metric Mode">
+            <button data-mode="raw" class="active">Raw Price (&#8369;)</button>
+            <button data-mode="fppr">FPPR (%)</button>
+          </div>
         </div>
       </div>
       <div id="trends-chart" class="chart-box"></div>
@@ -453,7 +465,8 @@ def render_html(payload: dict) -> str:
     const state = {{
       series: "both",
       cohort: "all",
-      mode: "raw"
+      mode: "raw",
+      trendsMode: "weekly"
     }};
 
     function median(arr) {{
@@ -489,11 +502,12 @@ def render_html(payload: dict) -> str:
       const lbpiPeak = maxVal(rows.map(r => r.flight_lbpi));
       const minFarePeak = maxVal(rows.map(r => r.flight_min));
       const fFpprMed = median(rows.map(r => r.flight_fppr));
+      const fFpprPeak = maxVal(rows.map(r => r.flight_fppr));
       const hFpprMed = median(rows.map(r => r.hotel_fppr));
+      const hFpprPeak = maxVal(rows.map(r => r.hotel_fppr));
       const fJumpMax = maxVal(rows.map(r => r.flight_change_1d));
       const trendMax = maxVal(rows.map(r => r.trend_score));
       const velMax = maxVal(rows.map(r => r.trend_velocity_7d));
-      const day0 = PAYLOAD.lags[0];
 
       const cards = [
         {{
@@ -502,14 +516,14 @@ def render_html(payload: dict) -> str:
           sub: `Median ${{lbpiMed !== null ? lbpiMed.toFixed(2) + "x" : "N/A"}} vs &#8369;${{PAYLOAD.meta.advance_min_baseline_php.toLocaleString()}} baseline (max ${{fmtPhp(minFarePeak)}})`
         }},
         {{
-          label: "Festival Premium (FPPR %)",
-          value: `F: ${{fmtPct(fFpprMed)}} | H: ${{fmtPct(hFpprMed)}}`,
-          sub: "Median markup vs. rolling baseline"
+          label: "Flight Premium (FPPR %)",
+          value: fmtPct(fFpprMed),
+          sub: `Median vs. rolling baseline (peak ${{fmtPct(fFpprPeak)}})`
         }},
         {{
-          label: "Search-to-Surge (Spearman ρ)",
-          value: `F: ${{day0.flight_rho.toFixed(3)}}`,
-          sub: `Day 0 p=${{day0.flight_p < 0.001 ? "<0.001" : day0.flight_p}} | Hotel ρ=${{day0.hotel_rho.toFixed(3)}} (n.s.)`
+          label: "Hotel Premium (FPPR %)",
+          value: fmtPct(hFpprMed),
+          sub: `Median vs. rolling baseline (peak ${{fmtPct(hFpprPeak)}})`
         }},
         {{
           label: "Peak Daily Flight Surge (Δ1d)",
@@ -565,10 +579,12 @@ def render_html(payload: dict) -> str:
         }});
       }}
 
+      const isWeekly = state.trendsMode === "weekly";
+
       traces.push({{
         x: dates,
-        y: rows.map(r => r.trend_score),
-        name: "Google Trends (0-100)",
+        y: rows.map(r => isWeekly ? r.trend_weekly_sum : r.trend_score),
+        name: isWeekly ? "Google Trends (7d Rolling Sum)" : "Google Trends (Daily 0-100)",
         type: "scatter",
         mode: "lines",
         yaxis: "y2",
@@ -587,10 +603,10 @@ def render_html(payload: dict) -> str:
           zeroline: isFppr
         }},
         yaxis2: {{
-          title: "Google Trends Index (0-100)",
+          title: isWeekly ? "Google Trends (7d Rolling Sum)" : "Google Trends Index (0-100)",
           overlaying: "y",
           side: "right",
-          range: [0, 105],
+          ...(isWeekly ? {{ rangemode: "tozero" }} : {{ range: [0, 105] }}),
           showgrid: false
         }}
       }};
@@ -719,13 +735,13 @@ def render_html(payload: dict) -> str:
       renderLags();
     }}
 
-    function bindGroup(id, key) {{
+    function bindGroup(id, stateKey, dataAttr) {{
       const el = document.getElementById(id);
       el.querySelectorAll("button").forEach(btn => {{
         btn.addEventListener("click", () => {{
           el.querySelectorAll("button").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
-          state[key] = btn.dataset[key];
+          state[stateKey] = btn.dataset[dataAttr || stateKey];
           renderAll();
         }});
       }});
@@ -734,6 +750,7 @@ def render_html(payload: dict) -> str:
     bindGroup("series-controls", "series");
     bindGroup("cohort-controls", "cohort");
     bindGroup("mode-controls", "mode");
+    bindGroup("trends-controls", "trendsMode", "trendsmode");
     renderAll();
   </script>
 </body>
