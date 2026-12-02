@@ -372,9 +372,6 @@
       const hFpprMed = median(rows.map(r => r.hotel_fppr));
       const hFpprPeak = maxVal(rows.map(r => r.hotel_fppr));
       const fJumpMax = maxVal(rows.map(r => r.flight_change_1d));
-      const trendMed = median(rows.map(r => r.trend_score));
-      const trendMax = maxVal(rows.map(r => r.trend_score));
-      const velMax = maxVal(rows.map(r => r.trend_velocity_7d));
 
       const cards = [
         {
@@ -396,11 +393,6 @@
           label: "Peak Daily Flight Surge (Δ1d)",
           value: fmtSignedPhp(fJumpMax),
           sub: "Largest overnight median airfare jump"
-        },
-        {
-          label: "Median Search Score & 7d Velocity",
-          value: trendMed !== null ? `${trendMed.toFixed(1)} / 100` : "N/A",
-          sub: `Peak ${trendMax !== null ? Math.round(trendMax) : "N/A"} | Peak 7d velocity: ${fmtPct(velMax)}`
         }
       ];
 

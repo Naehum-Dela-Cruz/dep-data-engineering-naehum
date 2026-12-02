@@ -359,8 +359,8 @@ This plan defines the layout, KPIs, charts, interactivity, and data inputs for t
 |  MassKara Festival Travel Price Surge & Search Interest Tracker       |
 |  [Toggle: Flights | Hotels | Both] [Filter: All | >20d | 8-20d | <=7d]|
 +-----------------------------------------------------------------------+
-|  SECTION 1: OVERVIEW (KPI Cards — 5 Cards)                            |
-|  [ LBPI ] [Flight FPPR%] [Hotel FPPR%] [ ΔFlight_1d ] [ Trends 7d ]    |
+|  SECTION 1: OVERVIEW (KPI Cards — 4 Cards)                            |
+|  [ LBPI ]   [ Flight FPPR % ]   [ Hotel FPPR % ]   [ ΔFlight_1d ]      |
 +-----------------------------------------------------------------------+
 |  SECTION 2: TRENDS (Dual-Axis Timeline — Interactive + Mode Toggles)  |
 |  [Trends: Weekly Sum | Daily Index]   [Price: Raw Price ₱ | FPPR %]   |
@@ -381,13 +381,12 @@ This plan defines the layout, KPIs, charts, interactivity, and data inputs for t
 +-----------------------------------------------------------------------+
 ```
 
-### Section 1: Overview (5 KPI Cards)
+### Section 1: Overview (4 KPI Cards)
 - **KPI cards:**
   1. **Lead-Time Booking Penalty Index (`LBPI`):** Minimum quoted festival flight fare vs. `>20d` baseline (`₱1,915`): `1.00x` safe → `1.74x` median (`4.74x` / `₱9,080` peak in `<=7d`).
   2. **Flight Festival Price Premium (`Flight FPPR %`):** Flight median markup over rolling baseline (`-53.88%` to `+19.98%` peak).
   3. **Hotel Festival Price Premium (`Hotel FPPR %`):** Hotel median markup over rolling baseline (`+6%` to `+10%` steady, `+41.16%` peak).
   4. **Peak Daily Flight Surge Velocity (`ΔFlight_1d`):** Largest/latest overnight jump in median airfare (up to `+₱4,865.50` overnight) vs. flat hotel velocity.
-  5. **Search Interest Score & 7-Day Velocity (`trend_velocity_7d`):** Current/peak Google Trends score (`0–100`) and 7-day momentum, with a `>= 75` vendor readiness alert threshold.
 - **Interactivity:** Static summary cards that update when a Lead-Time Cohort filter is selected.
 
 ### Section 2: Trends
