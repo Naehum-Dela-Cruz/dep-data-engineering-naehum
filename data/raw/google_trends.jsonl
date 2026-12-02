@@ -8459,3 +8459,4 @@
 {"dateTime_collected": "2026-12-01", "status": "success", "primary_source": true, "collection_mode": "rolling", "timestamp": "1795910400", "value": 6}
 {"dateTime_collected": "2026-12-01", "status": "success", "primary_source": true, "collection_mode": "rolling", "timestamp": "1795996800", "value": 7}
 {"dateTime_collected": "2026-12-01", "status": "success", "primary_source": true, "collection_mode": "rolling", "timestamp": "1796083200", "value": 6}
+{"dateTime_collected": "2026-12-02", "status": "noResults", "primary_source": true, "collection_mode": "rolling", "lookup_date": "2026-12-02"}
