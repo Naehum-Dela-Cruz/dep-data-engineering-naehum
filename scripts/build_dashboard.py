@@ -65,7 +65,9 @@ def compute_dashboard_payload(csv_path: Path) -> dict:
                 "cohort": row["cohort_key"],
                 "trend_score": _clean_num(row["trend_search_score"]),
                 "trend_weekly_sum": _clean_num(row["trend_weekly_sum"]),
-                "trend_velocity_7d": _clean_num(row["trend_velocity_7d"]),
+                "trend_velocity_7d": _clean_num(row["trend_velocity_7d"] * 100.0)
+                if pd.notna(row["trend_velocity_7d"])
+                else None,
                 "flight_min": _clean_num(row["flight_fest_min_price"]),
                 "flight_median": _clean_num(row["flight_fest_median_price"]),
                 "hotel_median": _clean_num(row["hotel_fest_median_price"]),
@@ -514,6 +516,7 @@ def render_html(payload: dict) -> str:
       const hFpprMed = median(rows.map(r => r.hotel_fppr));
       const hFpprPeak = maxVal(rows.map(r => r.hotel_fppr));
       const fJumpMax = maxVal(rows.map(r => r.flight_change_1d));
+      const trendMed = median(rows.map(r => r.trend_score));
       const trendMax = maxVal(rows.map(r => r.trend_score));
       const velMax = maxVal(rows.map(r => r.trend_velocity_7d));
 
@@ -539,9 +542,9 @@ def render_html(payload: dict) -> str:
           sub: "Largest overnight median airfare jump"
         }},
         {{
-          label: "Search Score & 7d Velocity",
-          value: trendMax !== null ? `${{Math.round(trendMax)}} / 100` : "N/A",
-          sub: `Peak 7d velocity: ${{fmtPct(velMax)}} (vendor alert ≥75)`
+          label: "Median Search Score & 7d Velocity",
+          value: trendMed !== null ? `${{trendMed.toFixed(1)}} / 100` : "N/A",
+          sub: `Peak ${{trendMax !== null ? Math.round(trendMax) : "N/A"}} | Peak 7d velocity: ${{fmtPct(velMax)}}`
         }}
       ];
 
