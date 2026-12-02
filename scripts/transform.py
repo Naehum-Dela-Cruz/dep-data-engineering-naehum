@@ -99,8 +99,18 @@ def clean_raw_data():
     # 3. Trends
     raw_trends = RAW_DIR / "google_trends.jsonl"
     if raw_trends.exists():
-        df_trends = pd.read_json(raw_trends, lines=True)
+        # Disable auto date inference so missing timestamps (e.g. noResults rows)
+        # don't force Unix-epoch strings to float64 and break downstream parsing.
+        df_trends = pd.read_json(raw_trends, lines=True, convert_dates=False)
         df_trends.columns = [c.strip().lower().replace(" ", "_") for c in df_trends.columns]
+        ts_numeric = pd.to_numeric(df_trends["timestamp"], errors="coerce")
+        ts_parsed = pd.to_datetime(ts_numeric, unit="s")
+        non_numeric_mask = ts_numeric.isna() & df_trends["timestamp"].notna()
+        if non_numeric_mask.any():
+            ts_parsed = ts_parsed.fillna(
+                pd.to_datetime(df_trends.loc[non_numeric_mask, "timestamp"], errors="coerce")
+            )
+        df_trends["timestamp"] = ts_parsed.dt.strftime("%Y-%m-%d")
         df_trends["value"] = pd.to_numeric(df_trends["value"], errors="coerce")
         df_trends.to_csv(PROCESSED_DIR / "cleaned_trends.csv", index=False)
 
