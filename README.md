@@ -360,7 +360,7 @@ This plan defines the layout, KPIs, charts, interactivity, and data inputs for t
 |  [Toggle: Flights | Hotels | Both] [Filter: All | >20d | 8-20d | <=7d]|
 +-----------------------------------------------------------------------+
 |  SECTION 1: OVERVIEW (KPI Cards — 4 Cards)                            |
-|  [ LBPI ]   [ Flight FPPR % ]   [ Hotel FPPR % ]   [ ΔFlight_1d ]      |
+|  [ LBPI ]   [ Flight FPPR % ]   [ Hotel FPPR % ]   [ ΔFlight_1d ]     |
 +-----------------------------------------------------------------------+
 |  SECTION 2: TRENDS (Dual-Axis Timeline — Interactive + Mode Toggles)  |
 |  [Trends: Weekly Sum | Daily Index]   [Price: Raw Price ₱ | FPPR %]   |
