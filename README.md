@@ -327,6 +327,8 @@ All notebooks are found under the `notebooks/`. Jupyter analysis is done sequent
 
 This plan defines the layout, KPIs, charts, interactivity, and data inputs for the single-page dashboard (`dashboard/index.html`) before building it.
 
+> **Scope Guardrail:** All metrics reflect **observed quoted prices and Google Trends scores only**. The dataset contains no seat/room inventory, booking volume, or capacity data (`quote_count` is a 20-result API pagination cap and is excluded from the dashboard).
+
 ### Page Wireframe
 
 ```text
@@ -334,56 +336,58 @@ This plan defines the layout, KPIs, charts, interactivity, and data inputs for t
 |  MassKara Festival Travel Price Surge & Search Interest Tracker       |
 |  [Toggle: Flights | Hotels | Both] [Filter: All | >20d | 8-20d | <=7d]|
 +-----------------------------------------------------------------------+
-|  SECTION 1: OVERVIEW (KPI Cards — 4 Cards)                            |
-|  [ KPI 1 ]        [ KPI 2 ]        [ KPI 3 ]        [ KPI 4 ]         |
+|  SECTION 1: OVERVIEW (KPI Cards — 5 Cards)                            |
+|  [ LBPI ]  [ FPPR % ]  [ Spearman ρ ]  [ ΔFlight_1d ]  [ Trends 7d ]  |
 +-----------------------------------------------------------------------+
-|  SECTION 2: TRENDS (Primary Time-Series / Countdown — Interactive)    |
+|  SECTION 2: TRENDS (Dual-Axis Timeline — Interactive + Mode Toggle)   |
+|  [Mode: Raw Price ₱ | FPPR %]                                         |
 |  +-----------------------------------------------------------------+  |
-|  |  Trend Chart (Full Width)                                       |  |
+|  |  Search Interest vs. Flight & Hotel Price / Premium Over Time   |  |
 |  +-----------------------------------------------------------------+  |
 +-----------------------------------------------------------------------+
 |  SECTION 3: SEGMENTS & DEEP DIVE (2-Column Grid)                      |
 |  +------------------------------+  +-------------------------------+  |
-|  |  Segment Chart A             |  |  Deep-Dive Chart B            |  |
-|  |  (Cohort / Airline Breakdown)|  |  (Lag Correlation / Velocity) |  |
+|  |  S1: Lead-Time Cohorts       |  |  S2: Lagged Cross-Correlation |  |
+|  |  (>20d / 8-20d / <=7d)       |  |  (0d, 1d, 2d, 3d Spearman ρ)  |  |
 |  +------------------------------+  +-------------------------------+  |
 +-----------------------------------------------------------------------+
 |  SECTION 4: KEY INSIGHT (Static Callout Banner)                       |
-|  "Book MNL-BCD flights >14 days before MassKara (ideally >20 days)    |
-|   to lock in the ₱1,915 baseline before search-driven surges push     |
-|   minimum fares up to 4.74x."                                         |
+|  "Google Trends interest strongly tracks MNL-BCD airfare surges       |
+|   (ρ = 0.61), while hotel rates hold a steady +6%–10% premium—so      |
+|   late-week flight quotes reach up to 4.74x the >20d baseline."       |
 +-----------------------------------------------------------------------+
 ```
 
-### Section 1: Overview (KPI Cards — Pick 3–5)
-- **KPI cards (recommended 4):**
-  1. **Booking Penalty (`LBPI`):** Peak/current minimum flight fare multiplier vs. `>20d` baseline (`1.00x` safe -> `1.74x` median / `4.74x` peak in `<=7d` surge).
-  2. **Festival Price Premium (`FPPR %`):** Flight vs. Hotel median markup over rolling baseline (`-53.88%` to `+19.98%` for flights; `+6%` to `+10%` steady for hotels).
+### Section 1: Overview (5 KPI Cards)
+- **KPI cards:**
+  1. **Lead-Time Booking Penalty Index (`LBPI`):** Minimum quoted festival flight fare vs. `>20d` baseline (`₱1,915`): `1.00x` safe → `1.74x` median (`4.74x` / `₱9,080` peak in `<=7d`).
+  2. **Festival Price Premium Ratio (`FPPR %`):** Flight vs. Hotel median markup over rolling baseline (`-53.88%` to `+19.98%` for flights; `+6%` to `+10%` steady for hotels).
   3. **Search-to-Surge Correlation (`Spearman ρ`):** `ρ = 0.610` (`p < 0.001`) at Day 0 for flights vs. `ρ = 0.03–0.18` (not significant) for hotels.
-  4. **Recommended Booking Cutoff:** `> 20 days` Safe Zone (`₱1,915` min fare baseline) / `Day 14` hard cutoff.
-- **Interactivity:** Static summary cards that optionally update when a Lead-Time Cohort filter is selected.
+  4. **Peak Daily Flight Surge Velocity (`ΔFlight_1d`):** Largest/latest overnight jump in median airfare (up to `+₱4,865.50` overnight) vs. flat hotel velocity.
+  5. **Search Interest Score & 7-Day Velocity (`trend_velocity_7d`):** Current/peak Google Trends score (`0–100`) and 7-day momentum, with a `>= 75` vendor readiness alert threshold.
+- **Interactivity:** Static summary cards that update when a Lead-Time Cohort filter is selected.
 
 ### Section 2: Trends
-- **Chart (recommended):** Dual-Axis Search Interest vs. Festival Price & Premium Timeline (with a Countdown `LBPI` view toggle).
+- **Chart (T1):** Dual-Axis Search Interest vs. Price / Premium Timeline.
 - **Question answered:** *How do Google Trends search interest and MNL-BCD flight / BCD hotel prices move together as the October festival approaches?*
-- **Interactivity (Interactive):** Hover tooltips for daily values, series toggle (`Flights` / `Hotels` / `Both`), and metric mode toggle (`Raw Price ₱` vs. `FPPR %` vs. `LBPI Countdown`).
+- **Interactivity (Interactive):** Hover tooltips for daily values, series toggle (`Flights` / `Hotels` / `Both`), and metric mode toggle (`Raw Price ₱` vs. `FPPR %`).
 
 ### Section 3: Segments & Deep Dive
-- **Chart A — Lead-Time Cohort Comparison (Grouped Bar + Summary Table):**
-  - **Question answered:** *How much more expensive are flights and hotels across the Advance (`>20d`), Mid (`8–20d`), and Surge (`<=7d`) booking windows?*
+- **Chart A (S1) — Lead-Time Cohort Comparison (Grouped Bar + Summary Table):**
+  - **Question answered:** *How do observed flight and hotel prices, premiums (`FPPR %`), and `LBPI` differ across the Advance (`>20d`), Mid (`8–20d`), and Surge (`<=7d`) booking windows?*
   - **Interactivity (Interactive):** Clicking or selecting a cohort highlights its metrics across the comparison view.
-- **Chart B — Lagged Cross-Correlation (`0d–3d`) or Daily Surge Velocity (`ΔFlight_1d` vs. `ΔHotel_1d`):**
-  - **Question answered:** *Does a Google Trends spike precede price jumps by 1–3 days, and are price hikes gradual or sudden?*
-  - **Interactivity (Static):** Pre-computed statistical view with clear threshold annotations (`+₱500/day` surge line or `p < 0.05` significance marker).
+- **Chart B (S2) — Lagged Cross-Correlation (`0d–3d` Bar Chart):**
+  - **Question answered:** *Does a Google Trends spike precede price jumps by 1–3 days, or do search interest and airfare quotes peak together?*
+  - **Interactivity (Static):** Pre-computed Spearman `ρ` comparison across `0d`, `1d`, `2d`, and `3d` lags for Flights (`0.61 → 0.50`) vs. Hotels (`0.03 → 0.18`) with `p < 0.05` significance markers.
 
 ### Section 4: Key Insight
-- **One-sentence takeaway:** *Google Trends search interest strongly tracks MNL-BCD airfare surges (`ρ = 0.61`), while hotel rates hold a steady `+6%–10%` festival premium—so travelers must book flights more than 14–20 days ahead to avoid up to a `4.74x` last-week fare penalty.*
+- **One-sentence takeaway:** *Google Trends search interest strongly tracks MNL-BCD airfare surges (`ρ = 0.61`), while hotel rates hold a steady `+6%–10%` festival premium—so booking flights more than 14–20 days ahead avoids up to a `4.74x` last-week minimum-fare penalty.*
 
 ### Data Inputs by Section
 
 | Section | Source File | Required Columns |
 |---|---|---|
-| **Section 1: Overview** | `data/processed/masskara/analysis/master.csv` | `flight_fest_min_price`, `flight_fest_median_price`, `flight_rolling_median_price`, `hotel_fest_median_price`, `hotel_rolling_median_price`, `trend_search_score`, `days_to_festival` |
-| **Section 2: Trends** | `data/processed/masskara/analysis/master.csv` | `date_collected`, `days_to_festival`, `trend_search_score`, `trend_velocity_7d`, `flight_fest_min_price`, `flight_fest_median_price`, `flight_rolling_median_price`, `hotel_fest_median_price`, `hotel_rolling_median_price` |
-| **Section 3: Segments & Deep Dive** | `data/processed/masskara/analysis/master.csv` *(optional: `data/processed/cleaned_flights.csv`)* | `days_to_festival`, `trend_search_score`, `trend_score_lag_1d`, `trend_score_lag_2d`, `trend_score_lag_3d`, `flight_median_change_1d`, `hotel_median_change_1d`, `flight_fest_median_price`, `hotel_fest_median_price` *(optional: `airline`, `price`, `collection_mode`)* |
+| **Section 1: Overview** | `data/processed/masskara/analysis/master.csv` | `flight_fest_min_price`, `flight_fest_median_price`, `flight_rolling_median_price`, `hotel_fest_median_price`, `hotel_rolling_median_price`, `flight_median_change_1d`, `trend_search_score`, `trend_velocity_7d`, `days_to_festival` |
+| **Section 2: Trends** | `data/processed/masskara/analysis/master.csv` | `date_collected`, `days_to_festival`, `trend_search_score`, `trend_velocity_7d`, `flight_fest_median_price`, `flight_rolling_median_price`, `hotel_fest_median_price`, `hotel_rolling_median_price` |
+| **Section 3: Segments & Deep Dive** | `data/processed/masskara/analysis/master.csv` | `days_to_festival`, `trend_search_score`, `trend_score_lag_1d`, `trend_score_lag_2d`, `trend_score_lag_3d`, `flight_fest_min_price`, `flight_fest_median_price`, `flight_rolling_median_price`, `hotel_fest_median_price`, `hotel_rolling_median_price` |
 | **Section 4: Key Insight** | Static narrative | Derived from `notebooks/week_18_kpis.ipynb` & `notebooks/week_17_segmentation.ipynb` |

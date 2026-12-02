@@ -3,101 +3,602 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My DEP Project</title>
+  <title>MassKara Festival Travel Price Surge &amp; Search Interest Tracker</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
-    body {
-      font-family: system-ui, sans-serif;
-      max-width: 860px;
-      margin: 2rem auto;
-      padding: 0 1.5rem;
-      color: #1a1a1a;
-      line-height: 1.6;
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --flight: #1d4ed8;
+      --hotel: #d97706;
+      --trend: #0f766e;
+      --surge: #dc2626;
+      --accent-bg: #eff6ff;
     }
-    h1 { font-size: 2rem; margin-bottom: 0.25rem; }
-    .subtitle { color: #555; margin-bottom: 2rem; }
-    section { margin-bottom: 2.5rem; }
-    h2 { font-size: 1.2rem; border-bottom: 2px solid #e5e5e5; padding-bottom: 0.4rem; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3rem;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 {
+      font-size: 1.55rem;
+      margin: 0 0 0.25rem;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .control-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .control-group button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .control-group button.active {
+      background: var(--text);
+      color: #ffffff;
+    }
+    section {
+      margin-bottom: 1.75rem;
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    h2 {
+      font-size: 1.05rem;
+      margin: 0;
+      color: var(--text);
+    }
+    .section-question {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 1rem;
-      margin-top: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.9rem;
     }
     .kpi-card {
-      background: #f5f5f5;
-      border-radius: 8px;
-      padding: 1rem;
-      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    .kpi-value { font-size: 1.8rem; font-weight: 700; }
-    .kpi-label { font-size: 0.85rem; color: #666; margin-top: 0.25rem; }
-    .chart-placeholder {
-      background: #f0f0f0;
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin: 0.25rem 0 0.2rem;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1rem;
+    }
+    .chart-box {
+      width: 100%;
+      height: 360px;
+    }
+    .chart-box-sm {
+      width: 100%;
+      height: 300px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.84rem;
+    }
+    th, td {
+      padding: 0.5rem 0.6rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+    tr.highlight-row {
+      background: var(--accent-bg);
+      font-weight: 600;
+    }
+    .insight-banner {
+      background: #eff6ff;
+      border-left: 4px solid var(--flight);
       border-radius: 8px;
-      height: 240px;
+      padding: 1rem 1.25rem;
+      font-size: 0.96rem;
+    }
+    .insight-banner strong {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--flight);
+      margin-bottom: 0.25rem;
+    }
+    .guardrail {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
       display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #999;
-      font-size: 0.9rem;
-      margin-top: 1rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
     }
-    footer { font-size: 0.8rem; color: #999; margin-top: 3rem; }
+    footer a {
+      color: var(--flight);
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
-
-  <h1><!-- Replace: Your Project Title --></h1>
-  <p class="subtitle"><!-- Replace: One-sentence description of what this project measures or predicts --></p>
-
-  <section>
-    <h2>Key Numbers</h2>
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-value"><!-- value --></div>
-        <div class="kpi-label"><!-- KPI 1 label --></div>
+  <div class="container">
+    <header>
+      <div>
+        <h1>MassKara Festival Travel Price Surge &amp; Search Interest Tracker</h1>
+        <p class="subtitle">
+          Pre-festival tracking (2026-09-02 to 2026-10-08, 36 daily observations)
+          &middot; MNL&ndash;BCD Flights &amp; Bacolod Hotels vs. Google Trends
+        </p>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-value"><!-- value --></div>
-        <div class="kpi-label"><!-- KPI 2 label --></div>
+      <div class="controls">
+        <div class="control-group" id="series-controls" aria-label="Series Toggle">
+          <button data-series="both" class="active">Both</button>
+          <button data-series="flights">Flights</button>
+          <button data-series="hotels">Hotels</button>
+        </div>
+        <div class="control-group" id="cohort-controls" aria-label="Lead-Time Cohort Filter">
+          <button data-cohort="all" class="active">All</button>
+          <button data-cohort="advance">&gt;20d</button>
+          <button data-cohort="mid">8&ndash;20d</button>
+          <button data-cohort="surge">&le;7d</button>
+        </div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-value"><!-- value --></div>
-        <div class="kpi-label"><!-- KPI 3 label --></div>
+    </header>
+
+    <section>
+      <div class="section-header">
+        <h2>Section 1: Overview &mdash; Core KPIs</h2>
+        <p class="section-question">Filtered by active lead-time cohort</p>
       </div>
-    </div>
-  </section>
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </section>
 
-  <section>
-    <h2><!-- Replace: Chart or Analysis Title --></h2>
-    <!--
-      Replace this placeholder with an actual chart.
-      Options:
-        - <img> tag pointing to a saved chart in output/figures/
-        - Inline Chart.js or Plotly script
-        - A table of results
-    -->
-    <div class="chart-placeholder">[ Replace with your chart or table ]</div>
-  </section>
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>Section 2: Trends &mdash; Search Interest vs. Travel Prices</h2>
+          <p class="section-question">How do Google Trends search interest and MNL&ndash;BCD flight / BCD hotel prices move together as the festival approaches?</p>
+        </div>
+        <div class="control-group" id="mode-controls" aria-label="Trends Metric Mode">
+          <button data-mode="raw" class="active">Raw Price (&#8369;)</button>
+          <button data-mode="fppr">FPPR (%)</button>
+        </div>
+      </div>
+      <div id="trends-chart" class="chart-box"></div>
+    </section>
 
-  <section>
-    <h2>Key Findings</h2>
-    <ul>
-      <li><!-- Finding 1 --></li>
-      <li><!-- Finding 2 --></li>
-      <li><!-- Finding 3 --></li>
-    </ul>
-  </section>
+    <section>
+      <div class="two-col">
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h2>Section 3A: Lead-Time Cohort Comparison</h2>
+              <p class="section-question">How do observed prices, premiums (FPPR %), and LBPI differ across booking windows?</p>
+            </div>
+          </div>
+          <div id="cohort-chart" class="chart-box-sm"></div>
+          <table id="cohort-table"></table>
+        </div>
 
-  <section>
-    <h2>Data Source</h2>
-    <p><!-- Describe your data source: name, URL, date range, format --></p>
-  </section>
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h2>Section 3B: Lagged Cross-Correlation (0d&ndash;3d)</h2>
+              <p class="section-question">Does a Google Trends spike precede price jumps by 1&ndash;3 days, or peak together?</p>
+            </div>
+          </div>
+          <div id="lag-chart" class="chart-box-sm"></div>
+          <table id="lag-table"></table>
+        </div>
+      </div>
+    </section>
 
-  <footer>
-    Built by <!-- Your Name --> &middot; DEP Data Engineering Open Track 2026 &middot;
-    <a href="https://github.com/<!-- your-username/your-repo -->">GitHub Repo</a>
-  </footer>
+    <section>
+      <div class="insight-banner">
+        <strong>Section 4: Key Insight</strong>
+        Google Trends search interest strongly tracks MNL&ndash;BCD airfare surges (Spearman &rho; = 0.610, p &lt; 0.001),
+        while hotel rates hold a steady +6%&ndash;10% festival premium&mdash;so booking flights more than 14&ndash;20 days ahead
+        avoids up to a 4.74&times; last-week minimum-fare penalty.
+      </div>
+    </section>
 
+    <section class="guardrail">
+      <strong>Data Source &amp; Scope Guardrail:</strong>
+      Generated from <code>data/processed/masskara/analysis/master.csv</code> (SerpApi Google Flights, Google Hotels, and Google Trends scrapes).
+      All metrics reflect <strong>observed quoted prices and Google Trends scores only</strong>. The dataset contains no seat/room inventory,
+      booking volume, or capacity data (<code>quote_count</code> reflects the 20-result API pagination cap and is excluded).
+    </section>
+
+    <footer>
+      <span>Built by Naehum Dela Cruz &middot; DEP Data Engineering Open Track 2026</span>
+      <a href="https://github.com/Naehum-Dela-Cruz/dep-data-engineering-naehum" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    </footer>
+  </div>
+
+  <script>
+    const PAYLOAD = {"meta": {"start_date": "2026-09-02", "end_date": "2026-10-08", "observations": 36, "advance_min_baseline_php": 1915.0}, "records": [{"date": "2026-09-02", "days_to_festival": 37, "cohort": "advance", "trend_score": 82.0, "trend_velocity_7d": null, "flight_min": 1936.0, "flight_median": 2234.0, "hotel_median": 1814.5, "flight_fppr": -39.36, "hotel_fppr": 12.28, "flight_lbpi": 1.01, "flight_change_1d": null, "hotel_change_1d": null}, {"date": "2026-09-03", "days_to_festival": 36, "cohort": "advance", "trend_score": 63.0, "trend_velocity_7d": null, "flight_min": 1913.0, "flight_median": 2396.0, "hotel_median": 1652.5, "flight_fppr": -47.04, "hotel_fppr": -6.13, "flight_lbpi": 1.0, "flight_change_1d": 162.0, "hotel_change_1d": -162.0}, {"date": "2026-09-04", "days_to_festival": 35, "cohort": "advance", "trend_score": 46.0, "trend_velocity_7d": null, "flight_min": 1913.0, "flight_median": 2396.0, "hotel_median": 2204.5, "flight_fppr": -44.27, "hotel_fppr": 28.62, "flight_lbpi": 1.0, "flight_change_1d": 0.0, "hotel_change_1d": 552.0}, {"date": "2026-09-05", "days_to_festival": 34, "cohort": "advance", "trend_score": 36.0, "trend_velocity_7d": null, "flight_min": 1913.0, "flight_median": 2396.0, "hotel_median": 1896.5, "flight_fppr": -42.79, "hotel_fppr": -8.12, "flight_lbpi": 1.0, "flight_change_1d": 0.0, "hotel_change_1d": -308.0}, {"date": "2026-09-06", "days_to_festival": 33, "cohort": "advance", "trend_score": 70.0, "trend_velocity_7d": null, "flight_min": 1913.0, "flight_median": 2396.0, "hotel_median": 1841.0, "flight_fppr": -34.96, "hotel_fppr": -0.41, "flight_lbpi": 1.0, "flight_change_1d": 0.0, "hotel_change_1d": -55.5}, {"date": "2026-09-07", "days_to_festival": 32, "cohort": "advance", "trend_score": 47.0, "trend_velocity_7d": null, "flight_min": 1913.0, "flight_median": 2396.0, "hotel_median": 1935.5, "flight_fppr": -25.96, "hotel_fppr": 21.2, "flight_lbpi": 1.0, "flight_change_1d": 0.0, "hotel_change_1d": 94.5}, {"date": "2026-09-08", "days_to_festival": 31, "cohort": "advance", "trend_score": 63.0, "trend_velocity_7d": null, "flight_min": 1934.0, "flight_median": 2396.0, "hotel_median": 1734.5, "flight_fppr": -26.59, "hotel_fppr": -0.66, "flight_lbpi": 1.01, "flight_change_1d": 0.0, "hotel_change_1d": -201.0}, {"date": "2026-09-09", "days_to_festival": 30, "cohort": "advance", "trend_score": 66.0, "trend_velocity_7d": -0.2, "flight_min": 1934.0, "flight_median": 2396.0, "hotel_median": 1841.0, "flight_fppr": -26.59, "hotel_fppr": -3.66, "flight_lbpi": 1.01, "flight_change_1d": 0.0, "hotel_change_1d": 106.5}, {"date": "2026-09-10", "days_to_festival": 29, "cohort": "advance", "trend_score": 51.0, "trend_velocity_7d": -0.19, "flight_min": 1934.0, "flight_median": 2457.0, "hotel_median": 2053.0, "flight_fppr": -32.26, "hotel_fppr": 10.29, "flight_lbpi": 1.01, "flight_change_1d": 61.0, "hotel_change_1d": 212.0}, {"date": "2026-09-11", "days_to_festival": 28, "cohort": "advance", "trend_score": 82.0, "trend_velocity_7d": 0.78, "flight_min": 1913.0, "flight_median": 2564.0, "hotel_median": 2002.5, "flight_fppr": -28.64, "hotel_fppr": 28.94, "flight_lbpi": 1.0, "flight_change_1d": 107.0, "hotel_change_1d": -50.5}, {"date": "2026-09-12", "days_to_festival": 27, "cohort": "advance", "trend_score": 60.0, "trend_velocity_7d": 0.67, "flight_min": 1913.0, "flight_median": 2564.0, "hotel_median": 1733.5, "flight_fppr": -22.76, "hotel_fppr": 4.33, "flight_lbpi": 1.0, "flight_change_1d": 0.0, "hotel_change_1d": -269.0}, {"date": "2026-09-13", "days_to_festival": 26, "cohort": "advance", "trend_score": 47.0, "trend_velocity_7d": -0.33, "flight_min": 1913.0, "flight_median": 2564.0, "hotel_median": 1885.0, "flight_fppr": -24.65, "hotel_fppr": 13.45, "flight_lbpi": 1.0, "flight_change_1d": 0.0, "hotel_change_1d": 151.5}, {"date": "2026-09-14", "days_to_festival": 25, "cohort": "advance", "trend_score": 51.0, "trend_velocity_7d": 0.09, "flight_min": 1915.0, "flight_median": 2620.0, "hotel_median": 1836.5, "flight_fppr": -23.01, "hotel_fppr": 6.0, "flight_lbpi": 1.0, "flight_change_1d": 56.0, "hotel_change_1d": -48.5}, {"date": "2026-09-15", "days_to_festival": 24, "cohort": "advance", "trend_score": 58.0, "trend_velocity_7d": -0.08, "flight_min": 1990.0, "flight_median": 2695.0, "hotel_median": 2115.5, "flight_fppr": -36.77, "hotel_fppr": 25.4, "flight_lbpi": 1.04, "flight_change_1d": 75.0, "hotel_change_1d": 279.0}, {"date": "2026-09-16", "days_to_festival": 23, "cohort": "advance", "trend_score": 60.0, "trend_velocity_7d": -0.09, "flight_min": 1990.0, "flight_median": 2695.0, "hotel_median": 1828.5, "flight_fppr": -19.93, "hotel_fppr": 18.66, "flight_lbpi": 1.04, "flight_change_1d": 0.0, "hotel_change_1d": -287.0}, {"date": "2026-09-17", "days_to_festival": 22, "cohort": "advance", "trend_score": 49.0, "trend_velocity_7d": -0.04, "flight_min": 1979.0, "flight_median": 2695.0, "hotel_median": 1968.5, "flight_fppr": -31.36, "hotel_fppr": 5.27, "flight_lbpi": 1.03, "flight_change_1d": 0.0, "hotel_change_1d": 140.0}, {"date": "2026-09-18", "days_to_festival": 21, "cohort": "advance", "trend_score": 47.0, "trend_velocity_7d": -0.43, "flight_min": 1979.0, "flight_median": 2695.0, "hotel_median": 1960.0, "flight_fppr": -29.35, "hotel_fppr": -0.73, "flight_lbpi": 1.03, "flight_change_1d": 0.0, "hotel_change_1d": -8.5}, {"date": "2026-09-19", "days_to_festival": 20, "cohort": "mid", "trend_score": 54.0, "trend_velocity_7d": -0.1, "flight_min": 1979.0, "flight_median": 2695.0, "hotel_median": 1978.0, "flight_fppr": -55.9, "hotel_fppr": 8.29, "flight_lbpi": 1.03, "flight_change_1d": 0.0, "hotel_change_1d": 18.0}, {"date": "2026-09-20", "days_to_festival": 19, "cohort": "mid", "trend_score": 68.0, "trend_velocity_7d": 0.45, "flight_min": 1979.0, "flight_median": 2695.0, "hotel_median": 1960.0, "flight_fppr": -46.59, "hotel_fppr": 10.14, "flight_lbpi": 1.03, "flight_change_1d": 0.0, "hotel_change_1d": -18.0}, {"date": "2026-09-21", "days_to_festival": 18, "cohort": "mid", "trend_score": 84.0, "trend_velocity_7d": 0.65, "flight_min": 1979.0, "flight_median": 2695.0, "hotel_median": 2137.0, "flight_fppr": -41.39, "hotel_fppr": 21.45, "flight_lbpi": 1.03, "flight_change_1d": 0.0, "hotel_change_1d": 177.0}, {"date": "2026-09-22", "days_to_festival": 17, "cohort": "mid", "trend_score": 70.0, "trend_velocity_7d": 0.21, "flight_min": 1979.0, "flight_median": 2694.0, "hotel_median": 1862.0, "flight_fppr": -46.61, "hotel_fppr": 3.85, "flight_lbpi": 1.03, "flight_change_1d": -1.0, "hotel_change_1d": -275.0}, {"date": "2026-09-23", "days_to_festival": 16, "cohort": "mid", "trend_score": 74.0, "trend_velocity_7d": 0.23, "flight_min": 1979.0, "flight_median": 2695.0, "hotel_median": 1644.0, "flight_fppr": -75.2, "hotel_fppr": -9.17, "flight_lbpi": 1.03, "flight_change_1d": 1.0, "hotel_change_1d": -218.0}, {"date": "2026-09-24", "days_to_festival": 15, "cohort": "mid", "trend_score": 69.0, "trend_velocity_7d": 0.41, "flight_min": 1979.0, "flight_median": 2695.0, "hotel_median": 1869.5, "flight_fppr": -72.98, "hotel_fppr": 16.92, "flight_lbpi": 1.03, "flight_change_1d": 0.0, "hotel_change_1d": 225.5}, {"date": "2026-09-25", "days_to_festival": 14, "cohort": "mid", "trend_score": 64.0, "trend_velocity_7d": 0.36, "flight_min": 2011.0, "flight_median": 2694.0, "hotel_median": 2255.0, "flight_fppr": -72.34, "hotel_fppr": 41.16, "flight_lbpi": 1.05, "flight_change_1d": -1.0, "hotel_change_1d": 385.5}, {"date": "2026-09-26", "days_to_festival": 13, "cohort": "mid", "trend_score": 55.0, "trend_velocity_7d": 0.02, "flight_min": 2359.0, "flight_median": 2695.0, "hotel_median": 1881.5, "flight_fppr": -46.0, "hotel_fppr": -4.22, "flight_lbpi": 1.23, "flight_change_1d": 1.0, "hotel_change_1d": -373.5}, {"date": "2026-09-27", "days_to_festival": 12, "cohort": "mid", "trend_score": 70.0, "trend_velocity_7d": 0.03, "flight_min": 2359.0, "flight_median": 2695.0, "hotel_median": 1986.5, "flight_fppr": -58.55, "hotel_fppr": 10.64, "flight_lbpi": 1.23, "flight_change_1d": 0.0, "hotel_change_1d": 105.0}, {"date": "2026-09-28", "days_to_festival": 11, "cohort": "mid", "trend_score": 100.0, "trend_velocity_7d": 0.19, "flight_min": 2583.0, "flight_median": 2918.0, "hotel_median": 1960.0, "flight_fppr": -21.2, "hotel_fppr": 6.58, "flight_lbpi": 1.35, "flight_change_1d": 223.0, "hotel_change_1d": -26.5}, {"date": "2026-09-29", "days_to_festival": 10, "cohort": "mid", "trend_score": 90.0, "trend_velocity_7d": 0.29, "flight_min": 2583.0, "flight_median": 2918.0, "hotel_median": 1834.0, "flight_fppr": -21.2, "hotel_fppr": 0.52, "flight_lbpi": 1.35, "flight_change_1d": 0.0, "hotel_change_1d": -126.0}, {"date": "2026-09-30", "days_to_festival": 9, "cohort": "mid", "trend_score": 100.0, "trend_velocity_7d": 0.35, "flight_min": 2811.0, "flight_median": 3259.0, "hotel_median": 2055.0, "flight_fppr": -63.44, "hotel_fppr": 10.78, "flight_lbpi": 1.47, "flight_change_1d": 341.0, "hotel_change_1d": 221.0}, {"date": "2026-10-01", "days_to_festival": 8, "cohort": "mid", "trend_score": 100.0, "trend_velocity_7d": 0.45, "flight_min": 2644.0, "flight_median": 3259.0, "hotel_median": 1880.0, "flight_fppr": -53.88, "hotel_fppr": 13.53, "flight_lbpi": 1.38, "flight_change_1d": 0.0, "hotel_change_1d": -175.0}, {"date": "2026-10-02", "days_to_festival": 7, "cohort": "surge", "trend_score": 83.0, "trend_velocity_7d": 0.3, "flight_min": 3086.0, "flight_median": 3259.0, "hotel_median": 2612.5, "flight_fppr": -58.49, "hotel_fppr": 34.53, "flight_lbpi": 1.61, "flight_change_1d": 0.0, "hotel_change_1d": 732.5}, {"date": "2026-10-03", "days_to_festival": 6, "cohort": "surge", "trend_score": 74.0, "trend_velocity_7d": 0.35, "flight_min": 3086.0, "flight_median": 3595.0, "hotel_median": 1651.0, "flight_fppr": -35.93, "hotel_fppr": -9.11, "flight_lbpi": 1.61, "flight_change_1d": 336.0, "hotel_change_1d": -961.5}, {"date": "2026-10-04", "days_to_festival": 5, "cohort": "surge", "trend_score": 75.0, "trend_velocity_7d": 0.07, "flight_min": 3086.0, "flight_median": 3595.0, "hotel_median": 2173.0, "flight_fppr": -53.87, "hotel_fppr": 4.47, "flight_lbpi": 1.61, "flight_change_1d": 0.0, "hotel_change_1d": 522.0}, {"date": "2026-10-06", "days_to_festival": 3, "cohort": "surge", "trend_score": 98.0, "trend_velocity_7d": -0.02, "flight_min": 3595.0, "flight_median": 6059.0, "hotel_median": 2093.0, "flight_fppr": 19.98, "hotel_fppr": 6.11, "flight_lbpi": 1.88, "flight_change_1d": 2464.0, "hotel_change_1d": -80.0}, {"date": "2026-10-07", "days_to_festival": 2, "cohort": "surge", "trend_score": 87.0, "trend_velocity_7d": -0.03, "flight_min": 5374.0, "flight_median": 7788.5, "hotel_median": 1786.0, "flight_fppr": -17.37, "hotel_fppr": -2.56, "flight_lbpi": 2.81, "flight_change_1d": 1729.5, "hotel_change_1d": -307.0}, {"date": "2026-10-08", "days_to_festival": 1, "cohort": "surge", "trend_score": 90.0, "trend_velocity_7d": -0.1, "flight_min": 9080.0, "flight_median": 12654.0, "hotel_median": 2384.5, "flight_fppr": 0.0, "hotel_fppr": 11.17, "flight_lbpi": 4.74, "flight_change_1d": 4865.5, "hotel_change_1d": 598.5}], "cohorts": [{"key": "advance", "label": "Advance (>20d)", "n": 17, "flight_fppr_median": -29.35, "hotel_fppr_median": 6.0, "lbpi_median": 1.0, "lbpi_max": 1.04, "flight_min_median": 1915.0, "flight_min_peak": 1990.0, "flight_change_max": 162.0, "trend_mean": 57.53, "trend_max": 82.0}, {"key": "mid", "label": "Mid (8-20d)", "n": 13, "flight_fppr_median": -53.88, "hotel_fppr_median": 10.14, "lbpi_median": 1.05, "lbpi_max": 1.47, "flight_min_median": 2011.0, "flight_min_peak": 2811.0, "flight_change_max": 341.0, "trend_mean": 76.77, "trend_max": 100.0}, {"key": "surge", "label": "Surge (<=7d)", "n": 6, "flight_fppr_median": -26.65, "hotel_fppr_median": 5.29, "lbpi_median": 1.74, "lbpi_max": 4.74, "flight_min_median": 3340.5, "flight_min_peak": 9080.0, "flight_change_max": 4865.5, "trend_mean": 84.5, "trend_max": 98.0}], "lags": [{"lag": "0d", "flight_rho": 0.61, "flight_p": 0.0001, "hotel_rho": 0.056, "hotel_p": 0.7465}, {"lag": "1d", "flight_rho": 0.565, "flight_p": 0.0004, "hotel_rho": -0.016, "hotel_p": 0.9289}, {"lag": "2d", "flight_rho": 0.518, "flight_p": 0.0017, "hotel_rho": 0.136, "hotel_p": 0.4429}, {"lag": "3d", "flight_rho": 0.5, "flight_p": 0.0031, "hotel_rho": 0.079, "hotel_p": 0.661}]};
+    const state = {
+      series: "both",
+      cohort: "all",
+      mode: "raw"
+    };
+
+    function median(arr) {
+      const clean = arr.filter(v => v !== null && !Number.isNaN(v)).sort((a, b) => a - b);
+      if (!clean.length) return null;
+      const mid = Math.floor(clean.length / 2);
+      return clean.length % 2 !== 0 ? clean[mid] : (clean[mid - 1] + clean[mid]) / 2;
+    }
+
+    function maxVal(arr) {
+      const clean = arr.filter(v => v !== null && !Number.isNaN(v));
+      return clean.length ? Math.max(...clean) : null;
+    }
+
+    function fmtPhp(v) {
+      return v === null ? "N/A" : "&#8369;" + Math.round(v).toLocaleString("en-US");
+    }
+
+    function fmtPct(v) {
+      if (v === null) return "N/A";
+      const sign = v > 0 ? "+" : "";
+      return sign + v.toFixed(1) + "%";
+    }
+
+    function getFilteredRecords() {
+      if (state.cohort === "all") return PAYLOAD.records;
+      return PAYLOAD.records.filter(r => r.cohort === state.cohort);
+    }
+
+    function renderKPIs() {
+      const rows = getFilteredRecords();
+      const lbpiMed = median(rows.map(r => r.flight_lbpi));
+      const lbpiPeak = maxVal(rows.map(r => r.flight_lbpi));
+      const minFarePeak = maxVal(rows.map(r => r.flight_min));
+      const fFpprMed = median(rows.map(r => r.flight_fppr));
+      const hFpprMed = median(rows.map(r => r.hotel_fppr));
+      const fJumpMax = maxVal(rows.map(r => r.flight_change_1d));
+      const trendMax = maxVal(rows.map(r => r.trend_score));
+      const velMax = maxVal(rows.map(r => r.trend_velocity_7d));
+      const day0 = PAYLOAD.lags[0];
+
+      const cards = [
+        {
+          label: "LBPI (Min Fare Multiplier)",
+          value: lbpiPeak !== null ? lbpiPeak.toFixed(2) + "x peak" : "N/A",
+          sub: `Median ${lbpiMed !== null ? lbpiMed.toFixed(2) + "x" : "N/A"} vs &#8369;${PAYLOAD.meta.advance_min_baseline_php.toLocaleString()} baseline (max ${fmtPhp(minFarePeak)})`
+        },
+        {
+          label: "Festival Premium (FPPR %)",
+          value: `F: ${fmtPct(fFpprMed)} | H: ${fmtPct(hFpprMed)}`,
+          sub: "Median markup vs. rolling baseline"
+        },
+        {
+          label: "Search-to-Surge (Spearman ρ)",
+          value: `F: ${day0.flight_rho.toFixed(3)}`,
+          sub: `Day 0 p=${day0.flight_p < 0.001 ? "<0.001" : day0.flight_p} | Hotel ρ=${day0.hotel_rho.toFixed(3)} (n.s.)`
+        },
+        {
+          label: "Peak Daily Flight Surge (Δ1d)",
+          value: fJumpMax !== null ? "+" + fmtPhp(fJumpMax) : "N/A",
+          sub: "Largest overnight median airfare jump"
+        },
+        {
+          label: "Search Score & 7d Velocity",
+          value: trendMax !== null ? `${Math.round(trendMax)} / 100` : "N/A",
+          sub: `Peak 7d velocity: ${fmtPct(velMax)} (vendor alert ≥75)`
+        }
+      ];
+
+      document.getElementById("kpi-grid").innerHTML = cards.map(c => `
+        <div class="kpi-card">
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-value">${c.value}</div>
+          <div class="kpi-sub">${c.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderTrends() {
+      const rows = getFilteredRecords();
+      const dates = rows.map(r => r.date);
+      const traces = [];
+
+      const showFlights = state.series === "both" || state.series === "flights";
+      const showHotels = state.series === "both" || state.series === "hotels";
+      const isFppr = state.mode === "fppr";
+
+      if (showFlights) {
+        traces.push({
+          x: dates,
+          y: rows.map(r => isFppr ? r.flight_fppr : r.flight_median),
+          name: isFppr ? "Flight FPPR (%)" : "Flight Median (₱)",
+          type: "scatter",
+          mode: "lines+markers",
+          marker: { size: 5 },
+          line: { color: "#1d4ed8", width: 2.5 }
+        });
+      }
+
+      if (showHotels) {
+        traces.push({
+          x: dates,
+          y: rows.map(r => isFppr ? r.hotel_fppr : r.hotel_median),
+          name: isFppr ? "Hotel FPPR (%)" : "Hotel Median (₱)",
+          type: "scatter",
+          mode: "lines+markers",
+          marker: { size: 5 },
+          line: { color: "#d97706", width: 2.5, dash: "dot" }
+        });
+      }
+
+      traces.push({
+        x: dates,
+        y: rows.map(r => r.trend_score),
+        name: "Google Trends (0-100)",
+        type: "scatter",
+        mode: "lines",
+        yaxis: "y2",
+        line: { color: "#0f766e", width: 2 },
+        fill: "tozeroy",
+        fillcolor: "rgba(15, 118, 110, 0.08)"
+      });
+
+      const layout = {
+        margin: { t: 20, r: 55, b: 45, l: 60 },
+        hovermode: "x unified",
+        legend: { orientation: "h", y: 1.12 },
+        xaxis: { title: "Collection Date" },
+        yaxis: {
+          title: isFppr ? "Festival Price Premium (%)" : "Median Quoted Price (₱)",
+          zeroline: isFppr
+        },
+        yaxis2: {
+          title: "Google Trends Index (0-100)",
+          overlaying: "y",
+          side: "right",
+          range: [0, 105],
+          showgrid: false
+        }
+      };
+
+      Plotly.newPlot("trends-chart", traces, layout, { responsive: true, displayModeBar: false });
+    }
+
+    function renderCohorts() {
+      const labels = PAYLOAD.cohorts.map(c => c.label);
+      const traces = [];
+
+      if (state.series === "both" || state.series === "flights") {
+        traces.push({
+          x: labels,
+          y: PAYLOAD.cohorts.map(c => c.flight_fppr_median),
+          name: "Flight Median FPPR (%)",
+          type: "bar",
+          marker: { color: "#1d4ed8" }
+        });
+      }
+
+      if (state.series === "both" || state.series === "hotels") {
+        traces.push({
+          x: labels,
+          y: PAYLOAD.cohorts.map(c => c.hotel_fppr_median),
+          name: "Hotel Median FPPR (%)",
+          type: "bar",
+          marker: { color: "#d97706" }
+        });
+      }
+
+      const layout = {
+        barmode: "group",
+        margin: { t: 15, r: 20, b: 40, l: 50 },
+        legend: { orientation: "h", y: 1.15 },
+        yaxis: { title: "Median FPPR (%)", zeroline: true }
+      };
+
+      Plotly.newPlot("cohort-chart", traces, layout, { responsive: true, displayModeBar: false });
+
+      const tbody = PAYLOAD.cohorts.map(c => `
+        <tr class="${state.cohort === c.key ? "highlight-row" : ""}">
+          <td>${c.label} (n=${c.n})</td>
+          <td>${fmtPct(c.flight_fppr_median)}</td>
+          <td>${fmtPct(c.hotel_fppr_median)}</td>
+          <td>${c.lbpi_median.toFixed(2)}x (max ${c.lbpi_max.toFixed(2)}x)</td>
+          <td>${c.trend_mean.toFixed(1)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("cohort-table").innerHTML = `
+        <thead>
+          <tr>
+            <th>Cohort</th>
+            <th>Flight FPPR</th>
+            <th>Hotel FPPR</th>
+            <th>Flight LBPI</th>
+            <th>Avg Trends</th>
+          </tr>
+        </thead>
+        <tbody>${tbody}</tbody>
+      `;
+    }
+
+    function renderLags() {
+      const labels = PAYLOAD.lags.map(l => l.lag + " Lag");
+      const traces = [];
+
+      if (state.series === "both" || state.series === "flights") {
+        traces.push({
+          x: labels,
+          y: PAYLOAD.lags.map(l => l.flight_rho),
+          name: "Flights Spearman ρ",
+          type: "bar",
+          marker: { color: "#1d4ed8" }
+        });
+      }
+
+      if (state.series === "both" || state.series === "hotels") {
+        traces.push({
+          x: labels,
+          y: PAYLOAD.lags.map(l => l.hotel_rho),
+          name: "Hotels Spearman ρ",
+          type: "bar",
+          marker: { color: "#d97706" }
+        });
+      }
+
+      const layout = {
+        barmode: "group",
+        margin: { t: 15, r: 20, b: 40, l: 50 },
+        legend: { orientation: "h", y: 1.15 },
+        yaxis: { title: "Spearman ρ", range: [0, 0.75] }
+      };
+
+      Plotly.newPlot("lag-chart", traces, layout, { responsive: true, displayModeBar: false });
+
+      const tbody = PAYLOAD.lags.map(l => `
+        <tr>
+          <td>${l.lag}</td>
+          <td>${l.flight_rho.toFixed(3)}</td>
+          <td>${l.flight_p < 0.001 ? "&lt;0.001***" : l.flight_p.toFixed(3)}</td>
+          <td>${l.hotel_rho.toFixed(3)}</td>
+          <td>${l.hotel_p.toFixed(3)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("lag-table").innerHTML = `
+        <thead>
+          <tr>
+            <th>Lag</th>
+            <th>Flight ρ</th>
+            <th>Flight p</th>
+            <th>Hotel ρ</th>
+            <th>Hotel p</th>
+          </tr>
+        </thead>
+        <tbody>${tbody}</tbody>
+      `;
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderTrends();
+      renderCohorts();
+      renderLags();
+    }
+
+    function bindGroup(id, key) {
+      const el = document.getElementById(id);
+      el.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          el.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state[key] = btn.dataset[key];
+          renderAll();
+        });
+      });
+    }
+
+    bindGroup("series-controls", "series");
+    bindGroup("cohort-controls", "cohort");
+    bindGroup("mode-controls", "mode");
+    renderAll();
+  </script>
 </body>
 </html>
