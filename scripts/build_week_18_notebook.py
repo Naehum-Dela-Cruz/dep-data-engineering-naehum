@@ -195,7 +195,7 @@ cell7_md = """## 3. KPI 2: Lead-Time Booking Penalty Index (LBPI)
 $$\\text{LBPI}_{t} = \\frac{\\text{Minimum Festival Flight Price}_{t}}{\\text{Baseline Minimum Price}_{\\tau > 20\\text{d}}}$$
 
 * **Traveler Decision:** Answers the direct question: *"How many multiples of the budget fare am I paying if I wait until $N$ days before MassKara?"*
-* **Why It Beats Vanity Metrics:** Airlines continuously pull cheaper fare buckets (saver seats) as the date approaches. Tracking the *minimum available fare* directly captures the exhaustion of budget capacity, whereas median fare tracks the middle of the cabin.
+* **Why It Beats Vanity Metrics:** Tracking the *minimum observed fare* directly captures entry-level price escalation for budget travelers, whereas median fare tracks the middle of the quoted distribution.
 """
 cells.append(nbf.v4.new_markdown_cell(cell7_md))
 
@@ -255,9 +255,9 @@ cells.append(nbf.v4.new_code_cell(cell8_code))
 # ==============================================================================
 cell9_md = """### KPI 2 Key Takeaways
 1. **The 20-Day Golden Window:** In the Advance Window ($>20$ days), $\\text{LBPI} = 1.00\\times$ (with minimal variance, std: $0.016$), anchored to the baseline minimum fare of **₱1,915.00**.
-2. **The 8–20 Day Buffer:** In the Mid Window ($8$–$20$ days), $\\text{LBPI}$ rises modestly to a median of **$1.05\\times$** (range: $1.03\\times$ to $1.47\\times$). Fares remain accessible, but cheap seat availability starts to tighten.
-3. **The 7-Day Surge Cliff:** Once inside the $\\le 7$-day cutoff, $\\text{LBPI}$ jumps dramatically to a median of **$1.74\\times$** and peaks at **$4.74\\times$** (equivalent to fares reaching **₱9,080.00** for the cheapest seat). Budget travelers delaying their booking into the final week incur an average $+74\\%$ to $+374\\%$ monetary penalty.
-4. **Actionable Decision Rule for Travelers:** **Hard booking cutoff at Day 14.** Beyond Day 14, budget saver inventory depletes rapidly and entry-level fares skyrocket.
+2. **The 8–20 Day Buffer:** In the Mid Window ($8$–$20$ days), $\\text{LBPI}$ rises modestly to a median of **$1.05\\times$** (range: $1.03\\times$ to $1.47\\times$). Entry-level fares remain accessible, though minimum quoted prices begin edging upward.
+3. **The 7-Day Surge Cliff:** Once inside the $\\le 7$-day cutoff, $\\text{LBPI}$ jumps dramatically to a median of **$1.74\\times$** and peaks at **$4.74\\times$** (equivalent to the lowest quoted fare reaching **₱9,080.00**). Budget travelers delaying their booking into the final week incur an average $+74\\%$ to $+374\\%$ monetary penalty.
+4. **Actionable Decision Rule for Travelers:** **Hard booking cutoff at Day 14.** Beyond Day 14, entry-level quoted fares escalate rapidly.
 """
 cells.append(nbf.v4.new_markdown_cell(cell9_md))
 
@@ -343,7 +343,7 @@ cell12_md = """### KPI 3 Key Takeaways
    - Spearman rank correlation between search interest and flight pricing is strongest at **Day 0 ($\\rho = 0.6103$, $p < 0.001$)**, and remains statistically significant and strong across forward lag windows (**Day 1:** $\\rho = 0.5653$; **Day 2:** $\\rho = 0.5175$; **Day 3:** $\\rho = 0.4996$).
    - In contrast, hotel pricing exhibits very low, statistically insignificant correlation with Google Trends across all lags ($\\rho = 0.03$ to $0.18$, $p > 0.25$), confirming that hotel rates are pre-set and decoupled from daily search curiosity.
 2. **Behavioral Mechanism:** 
-   - Flight search interest and ticket prices peak together in the final 7–10 days before MassKara. The high contemporaneous correlation reflects convergent consumer urgency: as departure nears, search frequency intensifies while airlines progressively deplete cheaper fare buckets.
+   - Flight search interest and ticket prices peak together in the final 7–10 days before MassKara. The high contemporaneous correlation reflects convergent consumer urgency: as departure nears, search frequency intensifies while quoted airfares climb sharply.
 3. **Vendor Implication:** 
    - Local Bacolod hospitality operators tracking search interest can use sustained high Google Trends scores ($\ge 75$) as a real-time proxy for airfare escalation and peak tourist arrival momentum.
 """
@@ -436,7 +436,7 @@ A common failure mode in travel analytics is tracking high-visibility vanity num
 | **Search Interest** | **Raw Google Trends Score (0–100)** | Measures ephemeral public browsing curiosity; a spike can represent casual news viewing without commercial purchasing intent. | **KPI 3: Lagged Search Elasticity ($\\rho$)** | Evaluates whether search curiosity coincides with actual travel fare movements across a multi-day horizon. |
 | **Airfare** | **Absolute Spot Flight Fare (₱)** | Conflates macro inflation, day-of-week timing, and fuel surcharges with the actual festival surge. | **KPI 1: Festival Price Premium Ratio (FPPR)** | Isolates the true net festival surcharge relative to a rolling baseline. |
 | **Lead Time** | **Days to Festival (Calendar Count)** | Calendar time is linear, but airline dynamic pricing behavior is non-linear and cliff-based. | **KPI 2: Lead-Time Booking Penalty Index (LBPI)** | Explicitly quantifies the cost multiplier of waiting ($1.00\\times \\to 4.74\\times$), establishing a clear financial cutoff date. |
-| **Inventory** | **Scraper Listing Count (~20 quotes)** | Fixed by SerpApi API pagination settings; does not reflect actual room or seat capacity. | **KPI 4: Flight Daily Surge Velocity ($\\Delta\\text{Flight}_{1\\text{d}}$)** | Detects rapid fare acceleration caused by seat-tier depletion. |
+| **Inventory** | **Scraper Listing Count (~20 quotes)** | Fixed by SerpApi API pagination settings; does not reflect actual room or seat capacity. | **KPI 4: Flight Daily Surge Velocity ($\\Delta\\text{Flight}_{1\\text{d}}$)** | Detects rapid day-over-day fare acceleration in observed flight quotes. |
 """
 cells.append(nbf.v4.new_markdown_cell(cell15_md))
 
@@ -476,7 +476,7 @@ Synthesizing all 5 KPIs leads to concrete operating guidelines for our primary s
   * **Action:** Book flights and accommodations in this window. Minimum airfares sit at baseline (**₱1,915.00**), capturing maximum advance discounts.
 * **The "Warning Zone" ($8$ to $20$ Days to Festival):**
   * $\\text{LBPI} \\approx 1.05\\times$ (up to $1.47\\times$), $\\text{Hotel FPPR} \\approx +10\\%$.
-  * **Action:** Finalize tickets immediately. Saver fare tiers begin depleting, though median flight fares remain stable around ₱2,695.
+  * **Action:** Finalize tickets immediately. Minimum quoted fares begin creeping upward, though median flight fares remain stable around ₱2,695.
 * **The "Surge Zone" ($\le 7$ Days to Festival):**
   * $\\text{LBPI} = 1.74\\times$ median (peaking at **$4.74\\times$**), $\\text{Flight FPPR}$ surges up to **$+19.98\\%$**, daily flight velocity spikes up to **+₱4,865.50 overnight**.
   * **Action:** Avoid booking flights. If travel is mandatory, consider alternative travel modes (e.g. ferry via Iloilo) to bypass extreme late-window airfare surges.
