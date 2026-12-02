@@ -66,6 +66,10 @@ python scripts/run_sql_analysis.py
 ```powershell
 python scripts/run_path_b_analysis.py
 ```
+#### Dashboard
+```powershell
+python scripts/build_dashboard.py
+```
 
 ## KPIs or Key Metrics
 #### For Phase 5, this builder has decided on Path B (Advanced EDA & KPIs)

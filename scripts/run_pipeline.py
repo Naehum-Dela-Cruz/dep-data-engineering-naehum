@@ -40,6 +40,11 @@ def main():
         [sys.executable, "scripts/run_path_b_analysis.py"],
     )
 
+    run_step(
+        "Dashboard",
+        [sys.executable, "scripts/build_dashboard.py"],
+    )
+
 
 if __name__ == "__main__":
     main()

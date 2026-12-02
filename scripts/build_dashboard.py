@@ -50,9 +50,9 @@ def compute_dashboard_payload(csv_path: Path) -> dict:
         ("surge", "Surge (<=7d)"),
     ]
 
-    # 7-day rolling sum of Google Trends search index
+    # 7-day rolling sum of Google Trends search index (require full 7-day window)
     pre_fest["trend_weekly_sum"] = (
-        pre_fest["trend_search_score"].rolling(window=7, min_periods=1).sum()
+        pre_fest["trend_search_score"].rolling(window=7, min_periods=7).sum()
     )
 
     # Time-series records for interactive Trends chart & cohort filtering
@@ -482,7 +482,15 @@ def render_html(payload: dict) -> str:
     }}
 
     function fmtPhp(v) {{
-      return v === null ? "N/A" : "&#8369;" + Math.round(v).toLocaleString("en-US");
+      if (v === null) return "N/A";
+      const sign = v < 0 ? "-" : "";
+      return sign + "&#8369;" + Math.round(Math.abs(v)).toLocaleString("en-US");
+    }}
+
+    function fmtSignedPhp(v) {{
+      if (v === null) return "N/A";
+      const sign = v > 0 ? "+" : (v < 0 ? "-" : "");
+      return sign + "&#8369;" + Math.round(Math.abs(v)).toLocaleString("en-US");
     }}
 
     function fmtPct(v) {{
@@ -527,7 +535,7 @@ def render_html(payload: dict) -> str:
         }},
         {{
           label: "Peak Daily Flight Surge (Δ1d)",
-          value: fJumpMax !== null ? "+" + fmtPhp(fJumpMax) : "N/A",
+          value: fmtSignedPhp(fJumpMax),
           sub: "Largest overnight median airfare jump"
         }},
         {{
@@ -616,6 +624,9 @@ def render_html(payload: dict) -> str:
 
     function renderCohorts() {{
       const labels = PAYLOAD.cohorts.map(c => c.label);
+      const opacities = PAYLOAD.cohorts.map(c =>
+        state.cohort === "all" || state.cohort === c.key ? 1.0 : 0.3
+      );
       const traces = [];
 
       if (state.series === "both" || state.series === "flights") {{
@@ -624,7 +635,7 @@ def render_html(payload: dict) -> str:
           y: PAYLOAD.cohorts.map(c => c.flight_fppr_median),
           name: "Flight Median FPPR (%)",
           type: "bar",
-          marker: {{ color: "#1d4ed8" }}
+          marker: {{ color: "#1d4ed8", opacity: opacities }}
         }});
       }}
 
@@ -634,7 +645,7 @@ def render_html(payload: dict) -> str:
           y: PAYLOAD.cohorts.map(c => c.hotel_fppr_median),
           name: "Hotel Median FPPR (%)",
           type: "bar",
-          marker: {{ color: "#d97706" }}
+          marker: {{ color: "#d97706", opacity: opacities }}
         }});
       }}
 
