@@ -160,6 +160,10 @@ python scripts/run_path_b_analysis.py
 python scripts/build_dashboard.py
 ```
 
+### 5. Dashboard
+
+Open `dashboard\index.html` with a compatible browser to view the dashboard.
+
 ---
 
 ## Assumptions & Limitations
