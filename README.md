@@ -176,4 +176,4 @@ python scripts/build_dashboard.py
 
 - **Multi-Year Tracking:** Repeat ingestion across future MassKara seasons to separate festival-specific demand from annual fare inflation.
 - **Automated Alerts:** Add a lightweight notification check when `LBPI` crosses `1.5x` or 7-day search velocity spikes.
-- **Route Expansion:** Extend the pipeline to `CEB–BCD` and `CRK–BCD` routes to compare regional surge behavior.
+- **Route Expansion:** Extend the pipeline to encompass routes such as  `CEB–BCD` and `DVO–BCD` to compare regional surge behavior.
