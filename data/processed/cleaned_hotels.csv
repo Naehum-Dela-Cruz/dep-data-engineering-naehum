@@ -2571,3 +2571,23 @@ datetime_collected,status,primary_source,collection_mode,hotel_name,lowest_rate,
 2026-12-02,success,True,rolling,Acacia Hotel Bacolod,"₱2,393",2026-12-03,2026-12-04,,2393.0
 2026-12-02,success,True,rolling,Planta Hotel & Residences,"₱1,834",2026-12-03,2026-12-04,,1834.0
 2026-12-02,success,True,rolling,Le Cháteau Residences,"₱1,540",2026-12-03,2026-12-04,,1540.0
+2026-12-03,success,True,rolling,AVENUE SUITES HOTEL,"₱1,653",2026-12-04,2026-12-05,,1653.0
+2026-12-03,success,True,rolling,GT Hotel Bacolod,"₱2,042",2026-12-04,2026-12-05,,2042.0
+2026-12-03,success,True,rolling,Bacolod Business Inn,"₱1,392",2026-12-04,2026-12-05,,1392.0
+2026-12-03,success,True,rolling,Acacia Hotel Bacolod,"₱2,597",2026-12-04,2026-12-05,,2597.0
+2026-12-03,success,True,rolling,Park Inn by Radisson Bacolod,"₱5,997",2026-12-04,2026-12-05,,5997.0
+2026-12-03,success,True,rolling,The Henry Hotel Roost Bacolod,"₱3,608",2026-12-04,2026-12-05,,3608.0
+2026-12-03,success,True,rolling,Go Hotels Plus Bacolod,"₱1,915",2026-12-04,2026-12-05,,1915.0
+2026-12-03,success,True,rolling,Citadines Bacolod City,"₱3,795",2026-12-04,2026-12-05,,3795.0
+2026-12-03,success,True,rolling,The Inns By The Oriental,"₱1,577",2026-12-04,2026-12-05,,1577.0
+2026-12-03,success,True,rolling,Circle Inn - Hotel & Suites (Bacolod),"₱1,610",2026-12-04,2026-12-05,,1610.0
+2026-12-03,success,True,rolling,Le Cháteau Residences,"₱1,450",2026-12-04,2026-12-05,,1450.0
+2026-12-03,success,True,rolling,North Tourist Inn,"₱1,686",2026-12-04,2026-12-05,,1686.0
+2026-12-03,success,True,rolling,Sugarland Hotel,"₱3,338",2026-12-04,2026-12-05,,3338.0
+2026-12-03,success,True,rolling,UrbanView @ Lacson Street Bacolod City by RedDoorz,"₱2,148",2026-12-04,2026-12-05,,2148.0
+2026-12-03,success,True,rolling,Sukro,"₱1,750",2026-12-04,2026-12-05,,1750.0
+2026-12-03,success,True,rolling,WESTOWN HOTEL MANDALAGAN,"₱1,681",2026-12-04,2026-12-05,,1681.0
+2026-12-03,success,True,rolling,Seda Capitol Central,"₱4,815",2026-12-04,2026-12-05,,4815.0
+2026-12-03,success,True,rolling,L'Fisher Hotel,"₱5,035",2026-12-04,2026-12-05,,5035.0
+2026-12-03,success,True,rolling,The Upperroom @Real Suites,"₱1,340",2026-12-04,2026-12-05,,1340.0
+2026-12-03,success,True,rolling,Le Chateau Residences - Deluxe Queen Studio,"₱1,459",2026-12-04,2026-12-05,,1459.0
