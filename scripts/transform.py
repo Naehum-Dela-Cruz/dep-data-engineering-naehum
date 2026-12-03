@@ -51,6 +51,8 @@ def validate_processed_data(df_flights, df_hotels, df_trends, master_df):
     print("All validation checks passed successfully! (Data is healthy and valid)")
 
 def extract_flight_leg_info(row):
+    # Flatten the first flight leg from SerpApi/Apify's nested `flights` list
+    # so carrier, flight number, and schedule columns can be queried in CSV/SQL.
     flights_data = row.get("flights")
     if isinstance(flights_data, list) and len(flights_data) > 0:
         leg = flights_data[0]
@@ -172,12 +174,13 @@ def build_master_dataset():
 
     daily_hotels = daily_fest_hotels.merge(daily_rolling_hotels, on="date_collected", how="outer")
 
-    # Aggregate Trends
+    # Aggregate Trends (overlapping 90-day snapshots share dates; max deduplicates)
     daily_trends = df_trends.groupby("date").agg(
         trend_search_score=("value", "max")
     ).reset_index().rename(columns={"date": "date_collected"})
 
-    # Merge into Master Mart
+    # Inner-join flights to drop 90+ pre-scraper Trends days; left-join hotels
+    # so a single-day hotel scraper gap does not drop flight/trend observations.
     master_df = daily_trends.merge(daily_flights, on="date_collected", how="inner")
     master_df = master_df.merge(daily_hotels, on="date_collected", how="left")
     master_df = master_df.sort_values("date_collected").reset_index(drop=True)

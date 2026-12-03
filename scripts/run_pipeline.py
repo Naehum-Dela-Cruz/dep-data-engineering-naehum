@@ -1,3 +1,10 @@
+"""End-to-end pipeline runner.
+
+Runs transformation, SQL analysis, Path B KPI/segmentation exports, and
+dashboard generation in order. Pass --with-ingest to fetch fresh API data
+before transforming; by default, it reuses the raw JSONL files in data/raw/.
+"""
+
 import argparse
 import subprocess
 import sys

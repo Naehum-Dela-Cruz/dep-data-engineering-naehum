@@ -49,6 +49,7 @@ def compute_path_b_outputs(master_path: Path = MASTER_PATH, output_dir: Path = O
     )
 
     # KPI 2: Lead-Time Booking Penalty Index (LBPI)
+    # Use the >20d Advance cohort's median minimum fare as the stable booking floor.
     advance_mask = pre_fest["days_to_festival"] > 20
     advance_min_baseline = pre_fest.loc[advance_mask, "flight_fest_min_price"].median()
     pre_fest["flight_lbpi"] = pre_fest["flight_fest_min_price"] / advance_min_baseline
@@ -124,7 +125,10 @@ def compute_path_b_outputs(master_path: Path = MASTER_PATH, output_dir: Path = O
         "flight_median_change_1d",
         "hotel_median_change_1d",
     ]
-    pre_fest[daily_cols].round(4).to_csv(output_dir / "kpi_daily_metrics.csv", index=False)
+    daily_out = pre_fest[daily_cols].copy()
+    num_cols = daily_out.select_dtypes(include="number").columns
+    daily_out[num_cols] = daily_out[num_cols].round(4)
+    daily_out.to_csv(output_dir / "kpi_daily_metrics.csv", index=False)
     scorecard_df.to_csv(output_dir / "kpi_cohort_scorecard.csv", index=False)
     lag_df.to_csv(output_dir / "kpi_lag_correlation.csv", index=False)
     seg_df.to_csv(output_dir / "segmentation_cohort_buzz_summary.csv", index=False)
