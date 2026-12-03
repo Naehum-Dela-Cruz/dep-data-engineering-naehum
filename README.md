@@ -6,7 +6,7 @@ An end-to-end data engineering and analytics project tracking whether spikes in 
 
 ## Problem
 
-Travelers heading to Bacolod for the MassKara Festival often face steep last-minute airfare and accommodation markups. This project investigates:
+Travelers heading to Bacolod for the MassKara Festival may expect to face steep last-minute airfare and accommodation markups. This project investigates a possible indicator for these markups, namely:
 
 > *Does an uptick in Google Trends Interest Over Time for "Masskara" correlate with—or precede—price surges in `MNL–BCD` flights and Bacolod hotels leading up to the festival?*
 
