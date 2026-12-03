@@ -6,7 +6,7 @@ An end-to-end data engineering and analytics project tracking whether spikes in 
 
 ## Problem
 
-Travelers heading to Bacolod for the MassKara Festival often face steep last-minute airfare and accommodation markups. This project investigates:
+Travelers heading to Bacolod for the MassKara Festival may expect to face steep last-minute airfare and accommodation markups. This project investigates a possible indicator for these markups, namely:
 
 > *Does an uptick in Google Trends Interest Over Time for "Masskara" correlate with—or precede—price surges in `MNL–BCD` flights and Bacolod hotels leading up to the festival?*
 
@@ -160,12 +160,16 @@ python scripts/run_path_b_analysis.py
 python scripts/build_dashboard.py
 ```
 
+### 5. Dashboard
+
+Open `dashboard\index.html` with a compatible browser to view the dashboard.
+
 ---
 
 ## Assumptions & Limitations
 
-- **Observational Quotes Only:** Prices reflect publicly listed Google Flights and Google Hotels quotes rather than actual airline seat inventory, booking volume, or hotel occupancy.
-- **API Pagination Ceiling:** Scrapers return up to ~20 results per query (`quote_count` reflects this pagination cap and is excluded from KPI calculations).
+- **Observational Quotes Only:** Prices only reflect publicly listed Google Flights and Google Hotels quotes.
+- **API Pagination Ceiling:** Scrapers only return up to ~20 results per query.
 - **Confounding with Lead Time:** `days_to_festival` acts as a common confounder—search interest and late-stage airfare surges both peak in the final 7 days, so correlation does not imply direct causation.
 - **Small Surge-Window Sample:** The `<=7d` cohort spans 6 observation days, so medians are prioritized over means to limit outlier skew.
 - **Single-Event Scope:** Data covers the 2026 MassKara Festival window (`Oct 9–13, 2026`) on one route (`MNL–BCD`); multi-year seasonality is not yet captured.
@@ -175,6 +179,5 @@ python scripts/build_dashboard.py
 ## Next Steps
 
 - **Multi-Year Tracking:** Repeat ingestion across future MassKara seasons to separate festival-specific demand from annual fare inflation.
-- **Airline & Fare-Class Granularity:** Track cabin/baggage tiers and seat-availability signals alongside headline minimum fares.
 - **Automated Alerts:** Add a lightweight notification check when `LBPI` crosses `1.5x` or 7-day search velocity spikes.
-- **Route Expansion:** Extend the pipeline to `CEB–BCD` and `CRK–BCD` routes to compare regional surge behavior.
+- **Route Expansion:** Extend the pipeline to encompass routes such as  `CEB–BCD` and `DVO–BCD` to compare regional surge behavior.
