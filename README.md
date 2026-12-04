@@ -121,13 +121,7 @@ The dashboard is published as a static site: [Open the live project](https://www
 
 Built a reproducible data pipeline that turns daily travel-price and search-interest snapshots into a quality-checked analytical dataset, decision-focused KPIs, and an interactive public dashboard. The analysis found a strong same-day relationship between Google Trends interest and observed airfare prices (`ρ = 0.610`, `p < 0.001`), while hotel premiums stayed comparatively steady. This is an observational signal—not evidence that search interest causes fare increases.
 
-### Demo Script (5–7 Minutes)
-
-1. **Problem and audience (45 sec):** Explain that travelers want to know when MNL–BCD fares rise before MassKara, and that local hospitality businesses may also care about pre-festival demand.
-2. **Data and pipeline (1 min):** Show how scheduled snapshots from Google Flights, Google Hotels, and Google Trends move through JSONL ingestion, validation and transformation, SQLite/KPI analysis, and dashboard generation.
-3. **Key finding (1 min):** Highlight the flight correlation (`ρ = 0.610`) and the contrast with hotel rates, which showed no meaningful relationship with search interest.
-4. **Dashboard walkthrough (2 min):** Compare the lead-time cohorts, select the `≤7d` filter, and switch between price and premium views. Point out the surge-window median LBPI of `1.74x` and maximum of `4.74x`.
-5. **Limitations and next steps (1 min):** Emphasize that the dataset covers one festival season, one route, and observed quotes rather than bookings or inventory. Mention multi-year tracking and route expansion as future opportunities.
+**Presentation:** [Demo Script (Week 24, Milestone 6)](DEMO_SCRIPT_WEEK24.md)
 
 ---
 
