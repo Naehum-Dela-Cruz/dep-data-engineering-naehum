@@ -1,7 +1,5 @@
 # Demo Script (Week 24, Milestone 6)
 
-About 8 minutes. Present from the [live dashboard](https://www.naehum-dela-cruz.dev/dep-data-engineering-naehum/); open the repository only in part 2. Times are targets, not limits.
-
 The figures below match the dashboard checked on 2026-12-04. If a scheduled data refresh changes them, read the current figures from the page.
 
 ## 1. Problem and audience (1 min)
