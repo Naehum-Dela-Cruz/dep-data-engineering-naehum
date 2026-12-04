@@ -69,7 +69,7 @@ data/raw/*.jsonl
 │   ├── raw/                 # Raw JSONL snapshots from SerpApi / Apify
 │   ├── processed/           # Cleaned CSVs and analytical master.csv
 │   └── masskara.db          # SQLite database refreshed by run_sql_analysis.py
-├── notebooks/               # Sequential weekly notebooks (Weeks 8–19)
+├── notebooks/               # Select weekly notebooks (Weeks 8–19)
 ├── output/                  # Path B KPI/segmentation CSVs and EDA figures (output/figures/)
 ├── scripts/                 # Modular ingestion, transform, SQL, KPI, and dashboard scripts
 └── requirements.txt         # Python dependencies
