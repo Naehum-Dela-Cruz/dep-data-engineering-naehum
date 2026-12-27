@@ -3043,3 +3043,4 @@
 {"dateTime_collected": "2026-12-26", "status": "success", "primary_source": true, "collection_mode": "rolling", "hotel_name": "RedDoorz near New Government Center", "lowest_Rate": "₱1,034", "check_in": "2026-12-27", "check_out": "2026-12-28"}
 {"dateTime_collected": "2026-12-26", "status": "success", "primary_source": true, "collection_mode": "rolling", "hotel_name": "Le Chateau Residences - Deluxe Queen Studio", "lowest_Rate": "₱1,447", "check_in": "2026-12-27", "check_out": "2026-12-28"}
 {"dateTime_collected": "2026-12-26", "status": "success", "primary_source": true, "collection_mode": "rolling", "hotel_name": "Simple Stay - Studio", "lowest_Rate": "₱1,470", "check_in": "2026-12-27", "check_out": "2026-12-28"}
+{"dateTime_collected": "2026-12-27", "status": "error", "primary_source": true, "collection_mode": "rolling", "check_in_date": "2026-12-28", "check_out_date": "2026-12-29"}
